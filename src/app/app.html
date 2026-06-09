@@ -1,0 +1,296 @@
+<div class="min-h-screen bg-background text-foreground">
+  <div class="flex min-h-screen">
+    <aside class="hidden w-72 shrink-0 border-r border-sidebar-border bg-sidebar text-sidebar-foreground lg:flex lg:flex-col">
+      <div class="flex h-16 items-center gap-3 border-b border-sidebar-border px-5">
+        <span class="flex size-10 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+          <svg lucideIcon [lucideIcon]="icons.brand" class="size-5"></svg>
+        </span>
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold">Biblioteca UTP</p>
+          <p class="truncate text-xs text-sidebar-foreground/55">Sistema universitario</p>
+        </div>
+      </div>
+
+      <nav class="flex-1 space-y-1 px-3 py-4" aria-label="Navegación principal">
+        @for (item of navigation; track item.key) {
+          <button type="button" [class]="navClass(item.key)" (click)="setSection(item.key)">
+            <svg lucideIcon [lucideIcon]="item.icon" class="size-4 shrink-0"></svg>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-medium">{{ item.label }}</span>
+              <span class="block truncate text-xs text-sidebar-foreground/45 group-hover:text-sidebar-foreground/65">
+                {{ item.meta }}
+              </span>
+            </span>
+          </button>
+        }
+      </nav>
+
+      <div class="border-t border-sidebar-border p-4">
+        <div class="rounded-lg border border-sidebar-border bg-sidebar-accent/65 p-3">
+          <div class="flex items-center gap-2 text-xs font-medium text-sidebar-foreground">
+            <svg lucideIcon [lucideIcon]="icons.database" class="size-4 text-sidebar-primary"></svg>
+            PostgreSQL
+          </div>
+          <p class="mt-2 text-xs text-sidebar-foreground/60">Base configurada: biblioteca</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="min-w-0 flex-1">
+      <header class="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur">
+        <div class="flex min-h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            class="ui-button ui-button-secondary size-10 px-0 lg:hidden"
+            aria-label="Abrir navegación"
+          >
+            <svg lucideIcon [lucideIcon]="icons.panel" class="size-4"></svg>
+          </button>
+
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="hidden rounded-md bg-accent px-2 py-1 text-xs font-medium text-accent-foreground sm:inline-flex">
+                {{ activeSection() }}
+              </span>
+              <h1 class="truncate text-base font-semibold sm:text-lg">
+                Sistema de Gestión de Biblioteca
+              </h1>
+            </div>
+            <p class="hidden truncate text-xs text-muted-foreground sm:block">
+              Front Angular 20 preparado para API REST PHP Light
+            </p>
+          </div>
+
+          <label class="relative hidden w-full max-w-sm md:block">
+            <span class="sr-only">Buscar</span>
+            <svg
+              lucideIcon
+              [lucideIcon]="icons.search"
+              class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            ></svg>
+            <input class="ui-input w-full pl-9" placeholder="Buscar libro, estudiante o préstamo" />
+          </label>
+
+          <button type="button" class="ui-button ui-button-secondary size-10 px-0" aria-label="Notificaciones">
+            <svg lucideIcon [lucideIcon]="icons.bell" class="size-4"></svg>
+          </button>
+          <button type="button" class="ui-button ui-button-primary">
+            <svg lucideIcon [lucideIcon]="icons.plus" class="size-4"></svg>
+            <span class="hidden sm:inline">Nuevo préstamo</span>
+          </button>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto border-t border-border px-4 py-3 lg:hidden">
+          @for (item of navigation; track item.key) {
+            <button
+              type="button"
+              class="shrink-0 rounded-md border px-3 py-2 text-xs font-medium transition-colors"
+              [ngClass]="
+                activeSection() === item.key
+                  ? 'border-primary bg-accent text-accent-foreground'
+                  : 'border-border bg-card text-muted-foreground'
+              "
+              (click)="setSection(item.key)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      </header>
+
+      <div class="mx-auto max-w-[1500px] space-y-6 px-4 py-5 sm:px-6 lg:px-8">
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Métricas principales">
+          @for (metric of metrics; track metric.label) {
+            <article class="ui-card p-4">
+              <div class="flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium text-muted-foreground">{{ metric.label }}</p>
+                  <p class="mt-2 text-3xl font-semibold tracking-normal">{{ metric.value }}</p>
+                </div>
+                <span [ngClass]="['flex size-10 shrink-0 items-center justify-center rounded-md ring-1', metric.iconClass]">
+                  <svg lucideIcon [lucideIcon]="metric.icon" class="size-5"></svg>
+                </span>
+              </div>
+              <div class="mt-4 flex items-center justify-between gap-2">
+                <span class="truncate text-xs text-muted-foreground">{{ metric.detail }}</span>
+                <span [ngClass]="['shrink-0 rounded-md px-2 py-1 text-xs font-medium ring-1', metric.trendClass]">
+                  {{ metric.trend }}
+                </span>
+              </div>
+            </article>
+          }
+        </section>
+
+        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Módulos de administración">
+          @for (module of modules; track module.key) {
+            <button type="button" [class]="moduleCardClass(module.key)" (click)="setSection(module.key)">
+              <span [ngClass]="['flex size-11 shrink-0 items-center justify-center rounded-md ring-1', module.iconClass]">
+                <svg lucideIcon [lucideIcon]="module.icon" class="size-5"></svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="flex items-center justify-between gap-3">
+                  <span class="truncate text-sm font-semibold">{{ module.label }}</span>
+                  <span class="rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">
+                    {{ module.count }}
+                  </span>
+                </span>
+                <span class="mt-2 block text-sm leading-5 text-muted-foreground">{{ module.description }}</span>
+                <span class="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                  {{ module.action }}
+                  <svg lucideIcon [lucideIcon]="icons.arrow" class="size-3.5"></svg>
+                </span>
+              </span>
+            </button>
+          }
+        </section>
+
+        <section class="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+          <article class="ui-card p-5">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-sm font-semibold">Operación rápida</p>
+                <p class="mt-1 text-sm text-muted-foreground">
+                  {{ currentModule().action }} desde el módulo de {{ currentModule().label.toLowerCase() }}.
+                </p>
+              </div>
+              <button type="button" class="ui-button ui-button-secondary">
+                <svg lucideIcon [lucideIcon]="icons.sliders" class="size-4"></svg>
+                Filtros
+              </button>
+            </div>
+
+            <div class="mt-5 grid gap-4 md:grid-cols-3">
+              @for (field of quickFields; track field.label) {
+                <label class="space-y-2">
+                  <span class="text-xs font-medium uppercase text-muted-foreground">{{ field.label }}</span>
+                  <select class="ui-input w-full appearance-none">
+                    @for (option of field.options; track option) {
+                      <option>{{ option }}</option>
+                    }
+                  </select>
+                </label>
+              }
+            </div>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-3">
+              <button type="button" class="ui-button ui-button-primary sm:col-span-2">
+                <svg lucideIcon [lucideIcon]="icons.sparkles" class="size-4"></svg>
+                Guardar operación
+              </button>
+              <button type="button" class="ui-button ui-button-secondary">Limpiar</button>
+            </div>
+          </article>
+
+          <article class="ui-card p-5">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold">Libros disponibles</p>
+                <p class="mt-1 text-sm text-muted-foreground">Inventario por área académica</p>
+              </div>
+              <button type="button" class="ui-button ui-button-secondary size-10 px-0" aria-label="Filtrar disponibilidad">
+                <svg lucideIcon [lucideIcon]="icons.filter" class="size-4"></svg>
+              </button>
+            </div>
+
+            <div class="mt-5 space-y-4">
+              @for (item of availability; track item.area) {
+                <div>
+                  <div class="flex items-center justify-between gap-3 text-sm">
+                    <span class="truncate font-medium">{{ item.area }}</span>
+                    <span class="shrink-0 text-muted-foreground">{{ item.available }}/{{ item.total }}</span>
+                  </div>
+                  <div class="mt-2 h-2 rounded-full bg-secondary">
+                    <div class="h-2 rounded-full bg-primary" [style.width.%]="item.bar"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </article>
+        </section>
+
+        <section class="grid gap-6 xl:grid-cols-[1fr_360px]">
+          <article class="ui-card overflow-hidden">
+            <div class="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p class="text-sm font-semibold">Préstamos activos</p>
+                <p class="mt-1 text-sm text-muted-foreground">Seguimiento listo para conectar con el backend</p>
+              </div>
+              <button type="button" class="ui-button ui-button-secondary">
+                <svg lucideIcon [lucideIcon]="icons.download" class="size-4"></svg>
+                Exportar
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[720px] text-left text-sm">
+                <thead class="bg-secondary/70 text-xs uppercase text-muted-foreground">
+                  <tr>
+                    <th class="px-5 py-3 font-medium">Código</th>
+                    <th class="px-5 py-3 font-medium">Libro</th>
+                    <th class="px-5 py-3 font-medium">Estudiante</th>
+                    <th class="px-5 py-3 font-medium">Entrega</th>
+                    <th class="px-5 py-3 font-medium">Estado</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  @for (loan of activeLoans; track loan.code) {
+                    <tr class="bg-card transition-colors hover:bg-secondary/45">
+                      <td class="px-5 py-4 font-medium">{{ loan.code }}</td>
+                      <td class="px-5 py-4">{{ loan.book }}</td>
+                      <td class="px-5 py-4 text-muted-foreground">{{ loan.student }}</td>
+                      <td class="px-5 py-4">
+                        <span class="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <svg lucideIcon [lucideIcon]="icons.calendar" class="size-4"></svg>
+                          {{ loan.due }}
+                        </span>
+                      </td>
+                      <td class="px-5 py-4">
+                        <span [ngClass]="['rounded-md px-2 py-1 text-xs font-medium ring-1', loan.statusClass]">
+                          {{ loan.status }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="ui-card p-5">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-sm font-semibold">Reportes básicos</p>
+                <p class="mt-1 text-sm text-muted-foreground">Lectura rápida para capturas de evidencia</p>
+              </div>
+              <span class="flex size-10 items-center justify-center rounded-md bg-accent text-accent-foreground">
+                <svg lucideIcon [lucideIcon]="icons.report" class="size-5"></svg>
+              </span>
+            </div>
+
+            <div class="mt-5 inline-flex rounded-lg bg-secondary p-1">
+              <button type="button" [class]="segmentClass('semana')" (click)="setReportScope('semana')">Semana</button>
+              <button type="button" [class]="segmentClass('mes')" (click)="setReportScope('mes')">Mes</button>
+              <button type="button" [class]="segmentClass('semestre')" (click)="setReportScope('semestre')">
+                Semestre
+              </button>
+            </div>
+
+            <div class="mt-6 space-y-4">
+              @for (bar of reportBars; track bar.label) {
+                <div>
+                  <div class="mb-2 flex items-center justify-between text-sm">
+                    <span class="font-medium">{{ bar.label }}</span>
+                    <span class="text-muted-foreground">{{ bar.value }}%</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-secondary">
+                    <div [ngClass]="['h-2 rounded-full', bar.className]" [style.width.%]="bar.value"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
